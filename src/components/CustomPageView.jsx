@@ -25,7 +25,7 @@ export default function CustomPageView({ pageId = 'rules', theme, onToggleTheme 
           <div className="flex items-center gap-2">
             {currentUser?.is_admin && (
               <button
-                onClick={() => navigate('editor')}
+                onClick={() => navigate('editor', pageId)}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-semibold text-xs hover:bg-blue-100 transition-colors cursor-pointer"
                 title="Edit this page visually with Puck"
               >
