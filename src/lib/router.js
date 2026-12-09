@@ -28,7 +28,7 @@ const PATHS = {
   editor: '/editor',
   rules: '/rules',
   resources: '/resources',
-  page: '/page',
+  page: '/p', // custom pages from the Visual Page Studio: /p/<slug>
   messages: '/messages',
   welcome: '/welcome',
   archives: '/archives',

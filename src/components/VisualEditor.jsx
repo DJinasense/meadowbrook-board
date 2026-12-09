@@ -15,7 +15,13 @@ const PRESET_PAGES = [
 export default function VisualEditor({ initialPageId = 'landing', onBack, theme, onToggleTheme }) {
   const { currentUser, loading: authLoading } = useCurrentUser();
   const [currentPageId, setCurrentPageId] = useState(initialPageId);
-  const [customPages, setCustomPages] = useState([]);
+  // A custom page opened from its own page (or a /editor/<slug> link) is not in
+  // PRESET_PAGES, so add it to the switcher instead of silently showing Landing.
+  const [customPages, setCustomPages] = useState(() =>
+    initialPageId && !PRESET_PAGES.some((p) => p.id === initialPageId)
+      ? [{ id: initialPageId, label: initialPageId, path: `/p/${initialPageId}` }]
+      : []
+  );
   const [showNewPageModal, setShowNewPageModal] = useState(false);
   const [newPageSlug, setNewPageSlug] = useState('');
 
@@ -29,7 +35,7 @@ export default function VisualEditor({ initialPageId = 'landing', onBack, theme,
   const activePage = allPages.find((p) => p.id === currentPageId) || {
     id: currentPageId,
     label: currentPageId,
-    path: `/${currentPageId}`,
+    path: `/p/${currentPageId}`,
   };
 
   if (authLoading) {
@@ -94,7 +100,7 @@ export default function VisualEditor({ initialPageId = 'landing', onBack, theme,
     const clean = newPageSlug.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-');
     if (!clean) return;
     if (!allPages.some((p) => p.id === clean)) {
-      setCustomPages((prev) => [...prev, { id: clean, label: clean, path: `/${clean}` }]);
+      setCustomPages((prev) => [...prev, { id: clean, label: clean, path: `/p/${clean}` }]);
     }
     setCurrentPageId(clean);
     setNewPageSlug('');
@@ -147,6 +153,15 @@ export default function VisualEditor({ initialPageId = 'landing', onBack, theme,
               <Check className="w-3.5 h-3.5" /> Published live!
             </span>
           )}
+          <a
+            href={activePage.path}
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs flex items-center gap-1 text-slate-300 hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-slate-800 transition-colors"
+            title={`Open ${activePage.path} in a new tab`}
+          >
+            <ExternalLink className="w-3.5 h-3.5" /> View live
+          </a>
           {errorMsg && (
             <span className="text-xs text-rose-400 font-medium bg-rose-950/60 px-2.5 py-1 rounded-md border border-rose-800">
               {errorMsg}
@@ -173,6 +188,12 @@ export default function VisualEditor({ initialPageId = 'landing', onBack, theme,
           )}
         </div>
       </header>
+
+      {currentPageId === 'landing' && (
+        <div className="bg-blue-50 dark:bg-blue-950/60 text-blue-900 dark:text-blue-200 px-4 py-2 text-xs border-b border-blue-200 dark:border-blue-900">
+          The landing page is shown to signed-out visitors only. Signed-in accounts (including yours) go straight to the Members board at <code>/members</code>, so check this page in a private window or after logging out.
+        </div>
+      )}
 
       {/* Database Warning if table missing */}
       {!tableExists && (
