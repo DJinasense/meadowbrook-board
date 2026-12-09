@@ -32,6 +32,8 @@ const PATHS = {
   messages: '/messages',
   welcome: '/welcome',
   archives: '/archives',
+  contacts: '/contacts', // the members list
+  emergency: '/emergency', // emergency contacts (to be filled in)
 };
 
 function routeToPath({ view, id }) {
