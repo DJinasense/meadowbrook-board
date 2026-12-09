@@ -32,7 +32,9 @@ const PATHS = {
   messages: '/messages',
   welcome: '/welcome',
   archives: '/archives',
-  contacts: '/contacts', // the members list
+  contacts: '/contacts', // the members list (tick people to start a private chat)
+  chats: '/chats', // your private chats
+  chat: '/chat', // id = one private chat
   emergency: '/emergency', // emergency contacts (to be filled in)
 };
 
