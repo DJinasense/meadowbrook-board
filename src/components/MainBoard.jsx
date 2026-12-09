@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { FLAGS, FLAG_ORDER, FlagIcon } from './PostFlag';
-import { MessageSquare, Plus, ArrowLeft, Send, ThumbsUp, Filter, Leaf, Lock, Flag, Search, X, UserPlus, Shield, LogIn, ChevronDown, Settings, LogOut, Sun, Moon, Mail, Pencil, Paperclip, Globe, Users, Archive, Sparkles } from 'lucide-react';
+import { MessageSquare, Plus, ArrowLeft, Send, ThumbsUp, Filter, Leaf, Lock, Flag, Search, X, UserPlus, Shield, LogIn, ChevronDown, Settings, LogOut, Sun, Moon, Mail, Pencil, Paperclip, Globe, Users, Archive, Sparkles, Heart } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
 import { fetchDirectory } from '../lib/directory';
 import { useCurrentUser } from '../lib/useCurrentUser';
@@ -874,25 +874,6 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
     </>
   );
 
-  // Donate button in the header (between Contacts and Private Chat). Hidden when
-  // turned off in Admin -> Site Settings.
-  const DonateLink = () => {
-    const donation = settings?.donation;
-    if (donation?.enabled === false) return null;
-    return (
-      <a
-        href={donation?.url || 'https://www.paypal.com/donate/?hosted_button_id=62QBNJL452VKE'}
-        target="_blank"
-        rel="noopener noreferrer"
-        title={donation?.label || 'Self hosted, chip in :)'}
-        aria-label={donation?.label || 'Self hosted, chip in :)'}
-        className="inline-flex items-center rounded-md bg-white px-1 py-0.5 ring-2 ring-rose-400 shadow-md hover:opacity-90 hover:scale-105 transition-all shrink-0"
-      >
-        <img src="/donate-today.png" alt={donation?.label || 'Donate Today'} className="h-8 sm:h-9 w-auto" />
-      </a>
-    );
-  };
-
   // Members only: opens your private chats (start one from the Contacts page).
   const PrivateChatLink = () => {
     if (!currentUser) return null;
@@ -904,6 +885,24 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
       >
         <Lock className="w-3.5 h-3.5" /> Private Chat
       </button>
+    );
+  };
+
+  // Donate pill on the right of the board tabs (original pill style, text "Donate").
+  // Hidden when turned off in Admin -> Site Settings.
+  const DonateLink = () => {
+    const donation = settings?.donation;
+    if (donation?.enabled === false) return null;
+    return (
+      <a
+        href={donation?.url || 'https://www.paypal.com/donate/?hosted_button_id=62QBNJL452VKE'}
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Donate to keep this self-hosted forum running"
+        className="ml-auto self-center inline-flex items-center gap-1 text-[11px] font-medium text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/70 bg-rose-50/70 dark:bg-rose-900/20 hover:bg-rose-100 dark:hover:bg-rose-900/40 rounded-full px-2.5 py-1 shrink-0"
+      >
+        <Heart className="w-3 h-3" /> Donate
+      </a>
     );
   };
 
@@ -939,7 +938,6 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
           >
             Contacts
           </button>
-          {DonateLink()}
           {PrivateChatLink()}
           {currentUser ? (
             <>
@@ -1043,7 +1041,7 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
       </div>
     </header>
     <nav className="bg-white/60 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700" aria-label="Boards">
-      <div className="max-w-5xl mx-auto px-4 flex gap-1">
+      <div className="max-w-5xl mx-auto px-4 flex items-center gap-1">
         {[
           { id: 'general', view: 'board', label: 'General Board', Icon: Globe },
           { id: 'members', view: 'members', label: 'Members Board', Icon: currentUser ? Users : Lock },
@@ -1060,6 +1058,7 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
             <Icon className="w-4 h-4" /> {label}
           </button>
         ))}
+        {DonateLink()}
       </div>
     </nav>
     {currentUser && !currentUser.apartment && !currentUser.is_suspended && (
