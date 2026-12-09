@@ -874,6 +874,25 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
     </>
   );
 
+  // Donate button in the header (between Contacts and Private Chat). Hidden when
+  // turned off in Admin -> Site Settings.
+  const DonateLink = () => {
+    const donation = settings?.donation;
+    if (donation?.enabled === false) return null;
+    return (
+      <a
+        href={donation?.url || 'https://www.paypal.com/donate/?hosted_button_id=62QBNJL452VKE'}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={donation?.label || 'Self hosted, chip in :)'}
+        aria-label={donation?.label || 'Self hosted, chip in :)'}
+        className="inline-flex items-center rounded-md bg-white px-1 py-0.5 hover:opacity-90 transition-opacity shrink-0"
+      >
+        <img src="/donate-today.png" alt={donation?.label || 'Donate Today'} className="h-7 w-auto" />
+      </a>
+    );
+  };
+
   // Members only: opens your private chats (start one from the Contacts page).
   const PrivateChatLink = () => {
     if (!currentUser) return null;
@@ -920,6 +939,7 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
           >
             Contacts
           </button>
+          {DonateLink()}
           {PrivateChatLink()}
           {currentUser ? (
             <>
