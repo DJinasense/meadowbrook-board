@@ -31,6 +31,13 @@ export const DEFAULT_SITE_SETTINGS = {
     allowAnonymous: true,
     maxAttachmentMb: 25,
   },
+  // Shown on the Contacts page. Placeholder numbers copied from the Resources page;
+  // replace with the building's real numbers before launch.
+  emergencyContacts: [
+    { name: 'Emergency Maintenance (24/7)', phone: '(555) 019-9999', note: 'Water leaks, lockouts, heat emergencies' },
+    { name: 'Building Superintendent', phone: '(555) 019-2834', note: 'Mon-Fri 8:00 AM - 4:00 PM · Apt 101' },
+    { name: 'Property Management Office', phone: '(555) 012-4920', note: 'Billing, maintenance requests, elevator bookings' },
+  ],
   categories: [
     { id: 'general', label: 'Everyday Talk', description: 'General neighborhood discussions' },
     { id: 'maintenance', label: 'Building Issues', description: 'Repairs, water, noise, elevators' },

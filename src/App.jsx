@@ -15,7 +15,6 @@ import Archives from './components/Archives';
 import CustomPageView from './components/CustomPageView';
 import Contacts from './components/Contacts';
 import PrivateChat, { PrivateChatList } from './components/PrivateChats';
-import EmergencyContacts from './components/EmergencyContacts';
 
 // Read the URL before supabase-js clears it. A confirmation email link lands
 // here with "#...type=signup" (supabase-js signs them in from the same hash);
@@ -127,12 +126,9 @@ function AppScreens() {
     return <PrivateChat chatId={route.id} onBack={() => goBack('chats')} />;
   }
 
-  if (route.view === 'contacts') {
+  // /emergency used to be a placeholder page; old links now land on Contacts.
+  if (route.view === 'contacts' || route.view === 'emergency') {
     return <Contacts onBack={() => goBack('board')} />;
-  }
-
-  if (route.view === 'emergency') {
-    return <EmergencyContacts onBack={() => goBack('board')} />;
   }
 
   if (route.view === 'archives') {

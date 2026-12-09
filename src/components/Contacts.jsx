@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Users, Lock } from 'lucide-react';
+import { ArrowLeft, Users, Lock, Phone } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
 import { useCurrentUser } from '../lib/useCurrentUser';
+import { useSiteSettings } from '../lib/siteSettings';
 import { navigate } from '../lib/router';
 
-// Registered members. Tick people to start a private chat with them.
+// Emergency contacts (shown to everyone) above the registered members list.
+// Tick members to start a private chat with them.
 // Name, and unit only where a member has chosen to show it (member_directory applies that).
 export default function Contacts({ onBack }) {
   const { currentUser, loading } = useCurrentUser();
+  const { settings } = useSiteSettings();
+  const emergency = Array.isArray(settings.emergencyContacts) ? settings.emergencyContacts : [];
   const [members, setMembers] = useState(null);
   const [picked, setPicked] = useState({});
   const [starting, setStarting] = useState(false);
@@ -47,7 +51,33 @@ export default function Contacts({ onBack }) {
         <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-1 flex items-center gap-2">
           <Users className="w-5 h-5" /> Contacts
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">Registered Building 7 members. Tick people to start a private chat.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">Emergency numbers, then registered Building 7 members.</p>
+
+        {emergency.length > 0 && (
+          <section className="mb-6">
+            <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">Emergency contacts</h2>
+            <ul className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl divide-y divide-slate-100 dark:divide-slate-700">
+              {emergency.map((c, i) => (
+                <li key={`${c.name}-${i}`} className="flex items-center justify-between gap-3 px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-slate-800 dark:text-slate-100">{c.name}</p>
+                    {c.note && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{c.note}</p>}
+                  </div>
+                  {c.phone && (
+                    <a
+                      href={`tel:${c.phone.replace(/[^\d+]/g, '')}`}
+                      className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-semibold text-xs hover:bg-blue-100 dark:hover:bg-blue-900/50"
+                    >
+                      <Phone className="w-3.5 h-3.5" /> {c.phone}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <h2 className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">Members</h2>
 
         {loading ? null : !currentUser ? (
           <p className="text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
