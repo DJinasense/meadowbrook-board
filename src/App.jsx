@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { Heart } from 'lucide-react';
+import { useSiteSettings } from './lib/siteSettings';
 import { supabase } from './lib/supabaseClient';
 import { useTheme } from './lib/useTheme';
 import { useRoute, navigate, replaceRoute, seedRoute, goBack } from './lib/router';
@@ -12,6 +14,7 @@ import Messages from './components/Messages';
 import Archives from './components/Archives';
 import CustomPageView from './components/CustomPageView';
 import Contacts from './components/Contacts';
+import PrivateChat, { PrivateChatList } from './components/PrivateChats';
 import EmergencyContacts from './components/EmergencyContacts';
 
 // Read the URL before supabase-js clears it. A confirmation email link lands
@@ -116,6 +119,14 @@ function AppScreens() {
     );
   }
 
+  if (route.view === 'chats') {
+    return <PrivateChatList onBack={() => goBack('board')} />;
+  }
+
+  if (route.view === 'chat') {
+    return <PrivateChat chatId={route.id} onBack={() => goBack('chats')} />;
+  }
+
   if (route.view === 'contacts') {
     return <Contacts onBack={() => goBack('board')} />;
   }
@@ -145,10 +156,27 @@ function AppScreens() {
 
 // Shown at the bottom of every screen. Keeps the forum's independence visible
 // to every visitor, whichever screen they are on.
+// PayPal donate page (set up in the owner's PayPal account). The label and on/off
+// switch come from Admin -> Site Settings when they are saved there.
+const DONATE_URL = 'https://www.paypal.com/donate/?hosted_button_id=62QBNJL452VKE';
+
 function SiteFooter() {
+  const { settings } = useSiteSettings();
+  const donation = settings?.donation;
+  const showDonate = donation?.enabled !== false;
   return (
-    <footer className="px-4 py-6 text-center text-xs italic text-slate-500 dark:text-slate-400">
-      Independent owners' forum. Not affiliated with or operated by the Meadowbrook 7 Board or ManageXchange.
+    <footer className="px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400 space-y-3">
+      {showDonate && (
+        <a
+          href={donation?.url || DONATE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/70 bg-rose-50/70 dark:bg-rose-900/20 hover:bg-rose-100 dark:hover:bg-rose-900/40 rounded-full px-2.5 py-1"
+        >
+          <Heart className="w-3 h-3" /> {donation?.label || 'Self hosted, chip in :)'}
+        </a>
+      )}
+      <p className="italic">Independent owners' forum. Not affiliated with or operated by the Meadowbrook 7 Board or ManageXchange.</p>
     </footer>
   );
 }

@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { FLAGS, FLAG_ORDER, FlagIcon } from './PostFlag';
-import { MessageSquare, Plus, ArrowLeft, Send, ThumbsUp, Filter, Leaf, Lock, Flag, Search, X, UserPlus, Shield, LogIn, ChevronDown, Settings, LogOut, Sun, Moon, Mail, Pencil, Paperclip, Heart, Globe, Users, Archive, Sparkles } from 'lucide-react';
+import { MessageSquare, Plus, ArrowLeft, Send, ThumbsUp, Filter, Leaf, Lock, Flag, Search, X, UserPlus, Shield, LogIn, ChevronDown, Settings, LogOut, Sun, Moon, Mail, Pencil, Paperclip, Globe, Users, Archive, Sparkles } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
 import { fetchDirectory } from '../lib/directory';
 import { useCurrentUser } from '../lib/useCurrentUser';
@@ -26,9 +26,6 @@ function PageBG({ children }) {
     </div>
   );
 }
-
-// PayPal hosted donate button (donation page set up in the owner's PayPal account).
-const DONATE_URL = 'https://www.paypal.com/donate/?hosted_button_id=62QBNJL452VKE';
 
 const MUTED_NOTICE = 'Posting is paused on your account. You can still read the board.';
 
@@ -877,20 +874,17 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
     </>
   );
 
-  const DonateLink = () => {
-    if (settings?.donation?.enabled === false) return null;
-    const url = settings?.donation?.url || DONATE_URL;
-    const label = settings?.donation?.label || 'Donate';
+  // Members only: opens your private chats (start one from the Contacts page).
+  const PrivateChatLink = () => {
+    if (!currentUser) return null;
     return (
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        title="Support the board with a donation (opens PayPal)"
-        className="flex items-center gap-1 text-xs font-medium text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/70 bg-rose-50/70 dark:bg-rose-900/20 hover:bg-rose-100 dark:hover:bg-rose-900/40 rounded-full px-2.5 py-1 mr-1 shrink-0"
+      <button
+        onClick={() => navigate('chats')}
+        title="Private chats with the neighbors you choose"
+        className="flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
       >
-        <Heart className="w-3.5 h-3.5" /> {label}
-      </a>
+        <Lock className="w-3.5 h-3.5" /> Private Chat
+      </button>
     );
   };
 
@@ -926,7 +920,7 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
           >
             Contacts
           </button>
-          {DonateLink()}
+          {PrivateChatLink()}
           {currentUser ? (
             <>
               <button
@@ -1099,7 +1093,7 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
         {Overlays()}
         {onToggleTheme && (
           <div className="absolute top-4 right-4 z-10 flex items-center gap-1.5">
-            {DonateLink()}
+            {PrivateChatLink()}
             {ThemeToggle()}
           </div>
         )}
