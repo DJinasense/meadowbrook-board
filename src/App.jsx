@@ -11,6 +11,8 @@ import VisualEditor from './components/VisualEditor';
 import Messages from './components/Messages';
 import Archives from './components/Archives';
 import CustomPageView from './components/CustomPageView';
+import Contacts from './components/Contacts';
+import EmergencyContacts from './components/EmergencyContacts';
 
 // Read the URL before supabase-js clears it. A confirmation email link lands
 // here with "#...type=signup" (supabase-js signs them in from the same hash);
@@ -112,6 +114,14 @@ function AppScreens() {
         onToggleTheme={toggleTheme}
       />
     );
+  }
+
+  if (route.view === 'contacts') {
+    return <Contacts onBack={() => goBack('board')} />;
+  }
+
+  if (route.view === 'emergency') {
+    return <EmergencyContacts onBack={() => goBack('board')} />;
   }
 
   if (route.view === 'archives') {
