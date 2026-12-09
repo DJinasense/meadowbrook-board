@@ -874,6 +874,25 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
     </>
   );
 
+  // Donate button in the header (between Contacts and Private Chat). Hidden when
+  // turned off in Admin -> Site Settings.
+  const DonateLink = () => {
+    const donation = settings?.donation;
+    if (donation?.enabled === false) return null;
+    return (
+      <a
+        href={donation?.url || 'https://www.paypal.com/donate/?hosted_button_id=62QBNJL452VKE'}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={donation?.label || 'Self hosted, chip in :)'}
+        aria-label={donation?.label || 'Self hosted, chip in :)'}
+        className="inline-flex items-center rounded-md bg-white px-1 py-0.5 ring-2 ring-rose-400 shadow-md hover:opacity-90 hover:scale-105 transition-all shrink-0"
+      >
+        <img src="/donate-today.png" alt={donation?.label || 'Donate Today'} className="h-8 sm:h-9 w-auto" />
+      </a>
+    );
+  };
+
   // Members only: opens your private chats (start one from the Contacts page).
   const PrivateChatLink = () => {
     if (!currentUser) return null;
@@ -891,9 +910,9 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
   const TopBar = () => (
     <>
     <header className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border-b border-blue-100 dark:border-slate-700 sticky top-0 z-10">
-      <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-        <button onClick={() => navigate('landing')} className="flex items-center gap-2.5 group">
-          <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 shadow-xs flex items-center justify-center p-1.5 shrink-0 transition-transform group-hover:scale-105">
+      <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <button onClick={() => navigate('landing')} className="flex items-center gap-2.5 group min-w-0">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 shadow-xs flex items-center justify-center p-1.5 shrink-0 transition-transform group-hover:scale-105">
             <img src="/logo-icon.png" alt="MeadowBrook Logo" className="w-full h-full object-contain dark:hidden" />
             <img src="/logo-icon-white.png" alt="MeadowBrook Logo" className="w-full h-full object-contain hidden dark:block" />
           </div>
@@ -907,7 +926,7 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
           </div>
         </button>
 
-        <div className="flex items-center gap-1.5 relative">
+        <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 relative">
           <button
             onClick={() => navigate('rules')}
             className="hidden sm:inline-flex items-center text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
@@ -920,6 +939,7 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
           >
             Contacts
           </button>
+          {DonateLink()}
           {PrivateChatLink()}
           {currentUser ? (
             <>
