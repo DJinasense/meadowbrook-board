@@ -36,6 +36,7 @@ const PATHS = {
   chats: '/chats', // your private chats
   chat: '/chat', // id = one private chat
   emergency: '/emergency', // emergency contacts (to be filled in)
+  thanks: '/thanks', // one-time landing from the Chip-In payment page (see ThanksBanner)
 };
 
 function routeToPath({ view, id }) {
@@ -52,6 +53,11 @@ function pathToRoute(pathname) {
 }
 
 let current = pathToRoute(window.location.pathname);
+// /thanks shows the landing page plus a one-time banner. The URL is cleared to /
+// by ThanksBanner right after load, so a refresh doesn't repeat it.
+const thanksArrival = current.view === 'thanks';
+if (thanksArrival) current = { view: 'landing', id: null };
+export function wasThanksArrival() { return thanksArrival; }
 const listeners = new Set();
 
 // How many entries this app has pushed on top of whatever the resident was
