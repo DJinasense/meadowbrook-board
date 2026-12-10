@@ -14,6 +14,7 @@ import CustomPageView from './components/CustomPageView';
 import Contacts from './components/Contacts';
 import PrivateChat, { PrivateChatList } from './components/PrivateChats';
 import EmergencyContacts from './components/EmergencyContacts';
+import ThanksBanner from './components/ThanksBanner';
 
 // Read the URL before supabase-js clears it. A confirmation email link lands
 // here with "#...type=signup" (supabase-js signs them in from the same hash);
@@ -166,6 +167,7 @@ function SiteFooter() {
 function App() {
   return (
     <>
+      <ThanksBanner />
       <AppScreens />
       <SiteFooter />
     </>
