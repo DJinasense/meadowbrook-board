@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { FLAGS, FLAG_ORDER, FlagIcon } from './PostFlag';
-import { MessageSquare, Plus, ArrowLeft, Send, ThumbsUp, Filter, Leaf, Lock, Flag, Search, X, UserPlus, Shield, LogIn, ChevronDown, Settings, LogOut, Sun, Moon, Mail, Pencil, Paperclip, Globe, Users, Archive, Sparkles, Heart } from 'lucide-react';
+import { MessageSquare, Plus, ArrowLeft, Send, ThumbsUp, Filter, Leaf, Lock, Flag, Search, X, UserPlus, Shield, LogIn, ChevronDown, Settings, LogOut, Sun, Moon, Mail, Pencil, Paperclip, Globe, Users, Archive, Sparkles, HandHeart } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
 import { fetchDirectory } from '../lib/directory';
 import { useCurrentUser } from '../lib/useCurrentUser';
@@ -888,8 +888,9 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
     );
   };
 
-  // Donate pill on the right of the board tabs (original pill style, text "Donate").
-  // Hidden when turned off in Admin -> Site Settings.
+  // "Chip in" pill on the right of the board tabs, under the mail/theme/account
+  // toggles. Matches the Private Chat link's height (text-xs, py-1). Hidden when
+  // turned off in Admin -> Site Settings.
   const DonateLink = () => {
     const donation = settings?.donation;
     if (donation?.enabled === false) return null;
@@ -898,10 +899,10 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
         href={donation?.url || 'https://www.paypal.com/donate/?hosted_button_id=62QBNJL452VKE'}
         target="_blank"
         rel="noopener noreferrer"
-        title="Donate to keep this self-hosted forum running"
-        className="ml-auto self-center inline-flex items-center gap-1 text-[11px] font-medium text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/70 bg-rose-50/70 dark:bg-rose-900/20 hover:bg-rose-100 dark:hover:bg-rose-900/40 rounded-full px-2.5 py-1 shrink-0"
+        title="Chip in to support this self-hosted forum"
+        className="ml-auto self-center inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-xs font-medium px-2.5 py-1 shrink-0 transition-colors"
       >
-        <Heart className="w-3 h-3" /> Donate
+        <HandHeart className="w-3.5 h-3.5" strokeWidth={1.5} /> Chip in
       </a>
     );
   };
