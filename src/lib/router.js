@@ -31,6 +31,8 @@ const PATHS = {
   page: '/page',
   messages: '/messages',
   welcome: '/welcome',
+  thanks: '/thanks', // PayPal "complete" return: thanks banner, then URL cleared to /
+  'donate-cancelled': '/donate-cancelled', // PayPal "cancel" return: gentle note, then URL cleared to /
   archives: '/archives',
   contacts: '/contacts', // the members list (tick people to start a private chat)
   chats: '/chats', // your private chats
