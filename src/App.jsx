@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { HandHeart, X } from 'lucide-react';
 import { supabase } from './lib/supabaseClient';
 import { useTheme } from './lib/useTheme';
 import { useRoute, navigate, replaceRoute, seedRoute, goBack } from './lib/router';
@@ -28,6 +29,60 @@ const LINK_ERROR_NOTICE = landingHash.get('error_code')
 // session, and it reads it asynchronously after this module runs.
 if (landingHash.get('type') === 'signup') seedRoute('welcome');
 else if (LINK_ERROR_NOTICE) seedRoute('login');
+
+// PayPal returns here after a donation. /thanks (Complete) and /donate-cancelled
+// (Cancel) show a dismissible banner over whatever screen is open, then the URL
+// is cleared back to /. Public routes, so signed-out visitors see them too.
+const DONATION_NOTICES = {
+  thanks: {
+    title: 'Thank you for chipping in.',
+    body: "Your donation helps cover Building 7's hosting and upkeep.",
+  },
+  'donate-cancelled': {
+    title: 'No problem.',
+    body: 'The donation was cancelled. The board is here whenever you are ready.',
+  },
+};
+
+function DonationReturnNotice() {
+  const route = useRoute();
+  const [notice, setNotice] = useState(null);
+
+  useEffect(() => {
+    if (DONATION_NOTICES[route.view]) {
+      setNotice(route.view);
+      replaceRoute('landing'); // URL back to /
+    }
+  }, [route.view]);
+
+  if (!notice) return null;
+  const copy = DONATION_NOTICES[notice];
+  const isThanks = notice === 'thanks';
+  return (
+    <div
+      role="status"
+      className={`border-b px-4 py-3 text-sm ${
+        isThanks
+          ? 'bg-rose-50 border-rose-200 text-rose-900 dark:bg-rose-900/30 dark:border-rose-800/70 dark:text-rose-100'
+          : 'bg-slate-50 border-slate-200 text-slate-700 dark:bg-slate-800/60 dark:border-slate-700 dark:text-slate-200'
+      }`}
+    >
+      <div className="max-w-5xl mx-auto flex items-start gap-3">
+        <HandHeart className={`w-5 h-5 shrink-0 mt-0.5 ${isThanks ? 'text-rose-700 dark:text-rose-300' : 'text-slate-500 dark:text-slate-400'}`} strokeWidth={1.5} />
+        <p className="flex-1">
+          <span className="font-semibold">{copy.title}</span> {copy.body}
+        </p>
+        <button
+          onClick={() => setNotice(null)}
+          aria-label="Dismiss"
+          className="shrink-0 p-1 rounded-md hover:bg-black/5 dark:hover:bg-white/10"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function AppScreens() {
   const route = useRoute(); // { view, id } — see src/lib/router.js
@@ -166,6 +221,7 @@ function SiteFooter() {
 function App() {
   return (
     <>
+      <DonationReturnNotice />
       <AppScreens />
       <SiteFooter />
     </>
