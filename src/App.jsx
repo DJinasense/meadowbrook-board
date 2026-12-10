@@ -35,12 +35,12 @@ else if (LINK_ERROR_NOTICE) seedRoute('login');
 // is cleared back to /. Public routes, so signed-out visitors see them too.
 const DONATION_NOTICES = {
   thanks: {
-    title: 'Thank you for chipping in.',
-    body: "Your donation helps cover Building 7's hosting and upkeep.",
+    title: 'Thank you for chipping in!',
+    body: 'Your contribution directly covers hosting and upkeep for our community site.',
   },
   'donate-cancelled': {
-    title: 'No problem.',
-    body: 'The donation was cancelled. The board is here whenever you are ready.',
+    title: 'No worries — donation cancelled.',
+    body: "Jump back into the conversation whenever you're ready!",
   },
 };
 
