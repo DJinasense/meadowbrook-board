@@ -39,8 +39,8 @@ const DONATION_NOTICES = {
     body: "Your donation helps cover Building 7's hosting and upkeep.",
   },
   'donate-cancelled': {
-    title: 'No problem.',
-    body: 'The donation was cancelled. The board is here whenever you are ready.',
+    title: 'No worries — donation cancelled.',
+    body: "Jump back into the conversation whenever you're ready!",
   },
 };
 
