@@ -7,7 +7,7 @@ import { useCurrentUser } from '../lib/useCurrentUser';
 import { validateFiles, uploadAttachments, fetchAttachments, saveArchivePreview } from '../lib/attachments';
 import { ARCHIVE_FOLDER_ORDER, ARCHIVE_FOLDERS } from '../lib/archiveFolders';
 import { UNIT_FLOORS } from '../lib/units';
-import { useRoute, useBackToClose, navigate, replaceRoute, goBack } from '../lib/router';
+import { useRoute, useBackToClose, navigate, goBack } from '../lib/router';
 import { FilePicker, AttachmentList, AttachmentThumbs } from './Attachments';
 import Lightbox from './Lightbox';
 import { Render } from '@puckeditor/core';
@@ -39,7 +39,6 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
   const route = useRoute();
   const currentView = route.view; // 'landing' | 'board' | 'thread' | 'create'
   const selectedThreadId = route.view === 'thread' ? route.id : null;
-  const [initialRouteDecided, setInitialRouteDecided] = useState(false);
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [settingsForm, setSettingsForm] = useState(null);
@@ -105,19 +104,6 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
     setToast(message);
     setTimeout(() => setToast(null), 3000);
   }
-
-  // A returning signed-in resident with a live session should land straight on
-  // the board, not the guest landing screen. Only applies once, right after
-  // the initial session check resolves — it must not override navigation the
-  // user does later in the session (e.g. clicking the logo to go back), and it
-  // must not hijack a shared link that already points at a specific thread.
-  // replaceRoute, not navigate: Back shouldn't return to a screen never shown.
-  useEffect(() => {
-    if (!authLoading && !initialRouteDecided) {
-      if (currentUser && route.view === 'landing') replaceRoute('members');
-      setInitialRouteDecided(true);
-    }
-  }, [authLoading, currentUser, initialRouteDecided, route.view]);
 
   // ---------- data loading ----------
 
@@ -1099,7 +1085,8 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
 
   // ---------- views ----------
 
-  if (!initialRouteDecided) {
+  // Signed-in and signed-out visitors both start on the landing page.
+  if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-slate-400 dark:text-slate-500 text-sm dark:bg-slate-900">
         Loading...
