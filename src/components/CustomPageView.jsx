@@ -1,13 +1,11 @@
 import React from 'react';
 import { Render } from '@puckeditor/core';
-import { ArrowLeft, Sparkles, Sun, Moon } from 'lucide-react';
+import { ArrowLeft, Sun, Moon } from 'lucide-react';
 import { puckConfig } from '../lib/puckConfig';
 import { useSitePage } from '../lib/useSitePage';
-import { useCurrentUser } from '../lib/useCurrentUser';
-import { navigate, goBack } from '../lib/router';
+import { goBack } from '../lib/router';
 
 export default function CustomPageView({ pageId = 'rules', theme, onToggleTheme }) {
-  const { currentUser } = useCurrentUser();
   const { pageData, loading } = useSitePage(pageId);
 
   return (
@@ -23,17 +21,6 @@ export default function CustomPageView({ pageId = 'rules', theme, onToggleTheme 
           </button>
 
           <div className="flex items-center gap-2">
-            {currentUser?.is_admin && (
-              <button
-                onClick={() => navigate('editor')}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-semibold text-xs hover:bg-blue-100 transition-colors cursor-pointer"
-                title="Edit this page visually with Puck"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                Edit Page
-              </button>
-            )}
-
             {onToggleTheme && (
               <button
                 onClick={onToggleTheme}
