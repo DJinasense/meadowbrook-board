@@ -5,11 +5,16 @@ import { Shield, ArrowLeft, Sun, Moon, RotateCcw, AlertTriangle, ExternalLink, C
 import { puckConfig } from '../lib/puckConfig';
 import { useSitePage } from '../lib/useSitePage';
 import { useCurrentUser } from '../lib/useCurrentUser';
+import { TEXT_SECTIONS } from '../lib/siteText';
+import SiteTextEditor from './SiteTextEditor';
 
+// Puck layouts first; the form-based sections (boards, Archives, donation text,
+// header links and donate button) follow. Each entry is a page or a section.
 const PRESET_PAGES = [
   { id: 'landing', label: 'Landing Page', path: '/' },
   { id: 'rules', label: 'Building Rules & Bylaws', path: '/rules' },
   { id: 'resources', label: 'Contacts & Directory', path: '/resources' },
+  ...Object.entries(TEXT_SECTIONS).map(([id, s]) => ({ id, label: s.label, path: s.path })),
 ];
 
 export default function VisualEditor({ initialPageId = 'landing', onBack, theme, onToggleTheme }) {
@@ -26,6 +31,7 @@ export default function VisualEditor({ initialPageId = 'landing', onBack, theme,
   const [errorMsg, setErrorMsg] = useState(null);
 
   const allPages = [...PRESET_PAGES, ...customPages];
+  const isTextSection = currentPageId.startsWith('settings:');
   const activePage = allPages.find((p) => p.id === currentPageId) || {
     id: currentPageId,
     label: currentPageId,
@@ -155,7 +161,7 @@ export default function VisualEditor({ initialPageId = 'landing', onBack, theme,
 
           <button
             onClick={handleResetDefault}
-            disabled={saving}
+            disabled={saving || isTextSection}
             className="text-xs flex items-center gap-1 text-slate-400 hover:text-slate-200 px-2.5 py-1.5 rounded-lg hover:bg-slate-800 transition-colors disabled:opacity-50 cursor-pointer"
             title="Revert back to default layout"
           >
@@ -194,13 +200,17 @@ export default function VisualEditor({ initialPageId = 'landing', onBack, theme,
         </div>
       )}
 
-      {/* Puck Visual Canvas */}
+      {/* Puck Visual Canvas, or the form editor for text, banner and settings sections */}
       <div key={currentPageId} className="flex-1 overflow-hidden relative">
-        <Puck
-          config={puckConfig}
-          data={pageData}
-          onPublish={handlePublish}
-        />
+        {isTextSection ? (
+          <SiteTextEditor sectionId={currentPageId} />
+        ) : (
+          <Puck
+            config={puckConfig}
+            data={pageData}
+            onPublish={handlePublish}
+          />
+        )}
       </div>
 
       {/* Modal for creating a new page */}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { HandHeart, X } from 'lucide-react';
+import { HandHeart, X, Sparkles } from 'lucide-react';
 import { supabase } from './lib/supabaseClient';
 import { useTheme } from './lib/useTheme';
 import { useRoute, navigate, replaceRoute, seedRoute, goBack } from './lib/router';
@@ -15,6 +15,9 @@ import CustomPageView from './components/CustomPageView';
 import Contacts from './components/Contacts';
 import PrivateChat, { PrivateChatList } from './components/PrivateChats';
 import EmergencyContacts from './components/EmergencyContacts';
+import { useCurrentUser } from './lib/useCurrentUser';
+import { useSiteSettings } from './lib/siteSettings';
+import { siteText, editorIdForRoute } from './lib/siteText';
 
 // Read the URL before supabase-js clears it. A confirmation email link lands
 // here with "#...type=signup" (supabase-js signs them in from the same hash);
@@ -33,30 +36,27 @@ else if (LINK_ERROR_NOTICE) seedRoute('login');
 // PayPal returns here after a donation. /thanks (Complete) and /donate-cancelled
 // (Cancel) show a dismissible banner over whatever screen is open, then the URL
 // is cleared back to /. Public routes, so signed-out visitors see them too.
-const DONATION_NOTICES = {
-  thanks: {
-    title: 'Thank you for chipping in!',
-    body: 'Your contribution directly covers hosting and upkeep for our community site.',
-  },
-  'donate-cancelled': {
-    title: 'No worries — donation cancelled.',
-    body: "Jump back into the conversation whenever you're ready!",
-  },
+// Copy lives in Site Text (Visual Page Editor); these are the defaults.
+const DONATION_NOTICE_KEYS = {
+  thanks: { title: 'donate.thanksTitle', body: 'donate.thanksBody' },
+  'donate-cancelled': { title: 'donate.cancelledTitle', body: 'donate.cancelledBody' },
 };
 
 function DonationReturnNotice() {
   const route = useRoute();
+  const { settings } = useSiteSettings();
   const [notice, setNotice] = useState(null);
 
   useEffect(() => {
-    if (DONATION_NOTICES[route.view]) {
+    if (DONATION_NOTICE_KEYS[route.view]) {
       setNotice(route.view);
       replaceRoute('landing'); // URL back to /
     }
   }, [route.view]);
 
   if (!notice) return null;
-  const copy = DONATION_NOTICES[notice];
+  const keys = DONATION_NOTICE_KEYS[notice];
+  const copy = { title: siteText(settings, keys.title), body: siteText(settings, keys.body) };
   const isThanks = notice === 'thanks';
   return (
     <div
@@ -218,12 +218,33 @@ function SiteFooter() {
   );
 }
 
+// One admin entry point for the Visual Page Editor, on every screen. It opens
+// the editor on whichever page or section the admin is looking at.
+const NO_EDITOR_BUTTON = ['editor', 'login', 'signup', 'welcome', 'reset-password'];
+
+function AdminEditorLink() {
+  const route = useRoute();
+  const { currentUser } = useCurrentUser();
+  if (!currentUser?.is_admin || NO_EDITOR_BUTTON.includes(route.view)) return null;
+  return (
+    <button
+      onClick={() => navigate('editor', editorIdForRoute(route))}
+      className="fixed bottom-6 right-6 z-40 flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-4 py-2.5 rounded-full font-bold text-xs shadow-xl hover:shadow-2xl hover:scale-105 transition-all cursor-pointer border border-blue-400/40"
+      title="Edit this page: text, links, donation and layout"
+    >
+      <Sparkles className="w-4 h-4 text-amber-300" />
+      Visual Page Editor
+    </button>
+  );
+}
+
 function App() {
   return (
     <>
       <DonationReturnNotice />
       <AppScreens />
       <SiteFooter />
+      <AdminEditorLink />
     </>
   );
 }

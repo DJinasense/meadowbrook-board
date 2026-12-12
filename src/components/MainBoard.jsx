@@ -14,6 +14,7 @@ import { Render } from '@puckeditor/core';
 import { puckConfig } from '../lib/puckConfig';
 import { useSitePage } from '../lib/useSitePage';
 import { useSiteSettings } from '../lib/siteSettings';
+import { siteText, navOn } from '../lib/siteText';
 import AutoGrowTextarea from './AutoGrowTextarea';
 
 // Defined at module scope on purpose: a component declared inside MainBoard
@@ -862,14 +863,14 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
 
   // Members only: opens your private chats (start one from the Contacts page).
   const PrivateChatLink = () => {
-    if (!currentUser) return null;
+    if (!currentUser || !navOn(settings, 'showPrivateChat')) return null;
     return (
       <button
         onClick={() => navigate('chats')}
         title="Private chats with the neighbors you choose"
         className="flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
       >
-        <Lock className="w-3.5 h-3.5" /> Private Chat
+        <Lock className="w-3.5 h-3.5" /> {siteText(settings, 'nav.privateChat')}
       </button>
     );
   };
@@ -888,7 +889,7 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
         title="Chip in to support this self-hosted forum"
         className="ml-auto self-center inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-xs font-medium px-2.5 py-1 shrink-0 transition-colors"
       >
-        <HandHeart className="w-3.5 h-3.5" strokeWidth={1.5} /> Chip in
+        <HandHeart className="w-3.5 h-3.5" strokeWidth={1.5} /> {siteText(settings, 'donate.chipLabel')}
       </a>
     );
   };
@@ -913,18 +914,22 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
         </button>
 
         <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 relative">
-          <button
-            onClick={() => navigate('rules')}
-            className="hidden sm:inline-flex items-center text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-          >
-            Rules
-          </button>
-          <button
-            onClick={() => navigate('contacts')}
-            className="hidden sm:inline-flex items-center text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors mr-1"
-          >
-            Contacts
-          </button>
+          {navOn(settings, 'showRules') && (
+            <button
+              onClick={() => navigate('rules')}
+              className="hidden sm:inline-flex items-center text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            >
+              {siteText(settings, 'nav.rules')}
+            </button>
+          )}
+          {navOn(settings, 'showContacts') && (
+            <button
+              onClick={() => navigate('contacts')}
+              className="hidden sm:inline-flex items-center text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors mr-1"
+            >
+              {siteText(settings, 'nav.contacts')}
+            </button>
+          )}
           {PrivateChatLink()}
           {currentUser ? (
             <>
@@ -991,7 +996,7 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
                           onClick={() => { setShowAccountMenu(false); navigate('editor'); }}
                           className="w-full flex items-center gap-2 px-4 py-2 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 font-semibold"
                         >
-                          <Sparkles className="w-4 h-4 text-amber-500" /> Visual Page Studio
+                          <Sparkles className="w-4 h-4 text-amber-500" /> Visual Page Editor
                         </button>
                       </>
                     )}
@@ -1103,16 +1108,6 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
             {PrivateChatLink()}
             {ThemeToggle()}
           </div>
-        )}
-        {currentUser?.is_admin && (
-          <button
-            onClick={() => navigate('editor')}
-            className="fixed bottom-6 right-6 z-40 flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-4 py-2.5 rounded-full font-bold text-xs shadow-xl hover:shadow-2xl hover:scale-105 transition-all cursor-pointer border border-blue-400/40"
-            title="Open Puck visual builder to edit, rearrange, or add blocks"
-          >
-            <Sparkles className="w-4 h-4 text-amber-300" />
-            Visual Page Editor
-          </button>
         )}
         <div className="flex-1 flex items-center justify-center px-4 py-16 min-h-screen">
           <div className="max-w-lg w-full">
@@ -1552,13 +1547,13 @@ export default function MainBoard({ onRequestSignup, onRequestLogin, onOpenAdmin
           <Leaf className="w-24 h-24 absolute -right-4 -bottom-6 text-emerald-400/20 rotate-12" />
           {activeBoard === 'members' ? (
             <>
-              <h2 className="text-lg font-bold mb-1 relative">Members Board</h2>
-              <p className="text-sm text-emerald-50 relative">Building 7 residents only. Post under your name or anonymously. You don't have to share your name or unit.</p>
+              <h2 className="text-lg font-bold mb-1 relative">{siteText(settings, 'members.title')}</h2>
+              <p className="text-sm text-emerald-50 relative">{siteText(settings, 'members.intro')}</p>
             </>
           ) : (
             <>
-              <h2 className="text-lg font-bold mb-1 relative">General Board</h2>
-              <p className="text-sm text-blue-100 relative">Open to everyone. Browse and post, no account needed.{!currentUser && ' Residents can create an account to use the Members board, Archives, and private messages.'}</p>
+              <h2 className="text-lg font-bold mb-1 relative">{siteText(settings, 'general.title')}</h2>
+              <p className="text-sm text-blue-100 relative">{siteText(settings, 'general.intro')}{!currentUser && ' Residents can create an account to use the Members board, Archives, and private messages.'}</p>
             </>
           )}
         </div>

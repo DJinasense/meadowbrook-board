@@ -6,6 +6,8 @@ import { fetchDirectory } from '../lib/directory';
 import { fetchAttachments, downloadUrl, fileKindLabel, archivePreviewUrl } from '../lib/attachments';
 import { ARCHIVE_FOLDER_ORDER, ARCHIVE_FOLDERS } from '../lib/archiveFolders';
 import { navigate } from '../lib/router';
+import { useSiteSettings } from '../lib/siteSettings';
+import { siteText } from '../lib/siteText';
 
 function authorLabel(row, directory) {
   if (row.is_anonymous) {
@@ -39,6 +41,7 @@ function FileBadge({ file }) {
 
 export default function Archives({ onBack, theme, onToggleTheme }) {
   const { currentUser, loading: authLoading } = useCurrentUser();
+  const { settings } = useSiteSettings();
   const [entries, setEntries] = useState([]);
   const [attachments, setAttachments] = useState({ byThread: {} });
   const [loaded, setLoaded] = useState(false);
@@ -96,8 +99,8 @@ export default function Archives({ onBack, theme, onToggleTheme }) {
               <Archive className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h1 className="text-base font-bold text-slate-800 dark:text-slate-100 leading-tight">Archives</h1>
-              <p className="text-xs text-slate-400 dark:text-slate-500 leading-tight">Board minutes, budgets, and other standing documents</p>
+              <h1 className="text-base font-bold text-slate-800 dark:text-slate-100 leading-tight">{siteText(settings, 'archives.title')}</h1>
+              <p className="text-xs text-slate-400 dark:text-slate-500 leading-tight">{siteText(settings, 'archives.subtitle')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -128,7 +131,7 @@ export default function Archives({ onBack, theme, onToggleTheme }) {
         <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-teal-100 dark:bg-teal-900/40 mb-4">
           <Lock className="w-7 h-7 text-teal-700 dark:text-teal-400" />
         </div>
-        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-2">Archives are for members</h2>
+        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-2">{siteText(settings, 'archives.gateTitle')}</h2>
         <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">Log in or create an account to read board minutes, budgets, and letters.</p>
         <div className="max-w-xs mx-auto space-y-2">
           <button onClick={() => navigate('signup')} className="w-full bg-emerald-600 text-white py-3 rounded-xl font-semibold hover:bg-emerald-700">Create an account</button>

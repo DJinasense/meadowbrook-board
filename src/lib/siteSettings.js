@@ -26,6 +26,14 @@ export const DEFAULT_SITE_SETTINGS = {
       variant: 'info',
     },
   },
+  // Header links; an explicit false hides one (see navOn in siteText.js).
+  nav: {
+    showRules: true,
+    showContacts: true,
+    showPrivateChat: true,
+  },
+  // Admin-edited text; only changed keys are stored (see siteText.js).
+  siteText: {},
   policies: {
     allowGuestPosting: true,
     allowAnonymous: true,
