@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { HandHeart, X, Sparkles } from 'lucide-react';
 import { supabase } from './lib/supabaseClient';
 import { useTheme } from './lib/useTheme';
@@ -238,9 +239,43 @@ function AdminEditorLink() {
   );
 }
 
+// Records one private visit-log row per screen opened (see api/log-visit.js).
+// The server drops bots and keeps the IP; nothing here is shown to residents.
+// The path is read from the address bar after the route changes, so it is the
+// URL the visitor actually sees. Login/reset screens are skipped.
+const UNLOGGED_PREFIXES = ['/login', '/reset-password', '/welcome'];
+
+function VisitTracker() {
+  const route = useRoute();
+  const last = useRef(null);
+
+  useEffect(() => {
+    const path = window.location.pathname;
+    if (path === last.current) return;
+    if (UNLOGGED_PREFIXES.some((p) => path.startsWith(p))) return;
+    last.current = path;
+    // Only count a referrer from another site; in-app moves would be noise.
+    let referrer = '';
+    try {
+      const ref = new URL(document.referrer);
+      if (ref.origin !== window.location.origin) referrer = `${ref.origin}${ref.pathname}`;
+    } catch { /* no referrer */ }
+    fetch('/api/log-visit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path, referrer }),
+      keepalive: true,
+    }).catch(() => { /* logging must never affect the page */ });
+  }, [route.view, route.id]);
+
+  return null;
+}
+
 function App() {
   return (
     <>
+      <Analytics />
+      <VisitTracker />
       <DonationReturnNotice />
       <AppScreens />
       <SiteFooter />

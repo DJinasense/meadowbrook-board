@@ -6,6 +6,7 @@ import { fetchDirectory } from '../lib/directory';
 import { useCurrentUser } from '../lib/useCurrentUser';
 import { navigate } from '../lib/router';
 import AdminSiteSettings from './AdminSiteSettings';
+import AdminVisitLog from './AdminVisitLog';
 
 export default function AdminDashboard({ onBack, theme, onToggleTheme }) {
   const { currentUser, loading: authLoading } = useCurrentUser();
@@ -361,6 +362,7 @@ export default function AdminDashboard({ onBack, theme, onToggleTheme }) {
           {tabButton('posts', `Posts (${posts.length})`, 0)}
           {tabButton('feedback', `Feedback (${feedback.length})`, 0)}
           {tabButton('builder', 'Page Builder', 0)}
+          {tabButton('visits', 'Visits', 0)}
           {tabButton('settings', 'Site Settings', 0)}
         </div>
 
@@ -716,6 +718,8 @@ export default function AdminDashboard({ onBack, theme, onToggleTheme }) {
             </div>
           </div>
         )}
+
+        {tab === 'visits' && <AdminVisitLog />}
 
         {tab === 'settings' && <AdminSiteSettings theme={theme} />}
       </div>

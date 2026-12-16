@@ -633,3 +633,12 @@ untracked/gitignored.
   set even when posting "anonymously" (needed for RLS-based edit/delete
   rights and admin visibility on reports) — display logic hides the
   username, the database never does.
+
+## Analytics and private visit log (added 2026-12-16)
+
+- `@vercel/analytics` `<Analytics />` is rendered in `App.jsx` (toggle Analytics on in the Vercel dashboard).
+- `VisitTracker` (App.jsx) POSTs `{path, referrer}` to `api/log-visit.js` per screen. The function reads IP,
+  country/region/city from Vercel headers, drops bots/asset paths, inserts into `public.visit_log` with
+  `SUPABASE_SERVICE_ROLE_KEY`, and purges rows older than 90 days (~2% of calls; pg_cron too if available).
+- `supabase_visit_log.sql` must be run in the Supabase SQL Editor. RLS: admin SELECT only, no insert policy.
+- Admin -> Visits tab (`AdminVisitLog.jsx`): filters, ipinfo.io link per IP, privacy note.
